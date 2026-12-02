@@ -116,7 +116,7 @@ function setProviderStatus(provider) {
   const dot = document.createElement('i');
   providerStatus.replaceChildren(
     dot,
-    document.createTextNode(offline ? '离线演示模式' : '模型 API 已连接'),
+    document.createTextNode(offline ? '离线演示模式' : '模型 API 模式'),
   );
 }
 
@@ -134,7 +134,8 @@ function renderMonthlyChart(monthly) {
     fill.style.height = Math.max(5, ((Number(row.salesGbp) || 0) / max) * 100) + '%';
     const label = document.createElement('span');
     label.className = 'month-bar-label';
-    label.textContent = row.month;
+    label.textContent = row.month.slice(5) + '月';
+    label.setAttribute('aria-label', row.month);
     item.append(fill, label);
     chart.append(item);
   }

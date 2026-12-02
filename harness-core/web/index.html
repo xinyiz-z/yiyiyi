@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f5f0" />
+    <meta name="theme-color" content="#f3f5f2" />
     <title>Harness Core · 企业数据 Agent</title>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
@@ -12,12 +12,12 @@
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Harness Core 首页">
-          <span class="brand-mark">H</span>
-          <span><strong>harness core</strong><small>Enterprise Agent Playground</small></span>
+          <span class="brand-mark" aria-hidden="true"><span>H</span></span>
+          <span><strong>HARNESS CORE</strong><small>AGENT ANALYTICS WORKSPACE</small></span>
         </a>
         <div class="topbar-actions">
-          <span id="provider-status" class="provider-status"><i></i>正在连接</span>
-          <button id="new-session" class="button button-quiet" type="button">新建会话</button>
+            <span id="provider-status" class="provider-status"><i></i>正在连接</span>
+            <button id="new-session" class="button button-quiet" type="button"><span aria-hidden="true">＋</span> 新建会话</button>
         </div>
       </header>
 
@@ -25,9 +25,9 @@
         <section class="chat-panel" aria-label="Agent 对话">
           <div class="panel-heading">
             <div>
-              <p class="eyebrow">RETAIL ANALYTICS AGENT</p>
-              <h1>把业务问题，变成可追溯的分析</h1>
-              <p class="subtitle">Agent 会调用受控分析工具；每个结论都能回看对应数据和计算过程。</p>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> RETAIL ANALYTICS AGENT</p>
+              <h1>让每个业务问题<br class="desktop-break" />都有数据可循。</h1>
+              <p class="subtitle">从销售趋势到退货表现，Agent 基于真实记录分析，并展示每一步调用。</p>
             </div>
             <span class="session-chip">SESSION <b id="session-label">—</b></span>
           </div>
@@ -35,10 +35,10 @@
           <section class="dataset-dashboard" aria-label="公开数据集概况">
             <div class="dataset-heading">
               <div>
-                <p class="eyebrow">PUBLIC BUSINESS DATA</p>
+                <p class="eyebrow">PUBLIC BUSINESS DATA <span class="data-live">已载入</span></p>
                 <div class="dataset-name"><strong>UCI Online Retail</strong><span id="dataset-period">正在读取数据范围</span></div>
               </div>
-              <a class="source-link" href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noreferrer">来源 · CC BY 4.0 ↗</a>
+              <a class="source-link" href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span> 数据来源 <b>CC BY 4.0</b></a>
             </div>
             <div class="metric-grid">
               <article class="metric-card metric-primary"><span>销售额</span><strong id="metric-sales">—</strong><small>GBP · 正向订单</small></article>
@@ -46,15 +46,16 @@
               <article class="metric-card"><span>客户数</span><strong id="metric-customers">—</strong><small>匿名客户 ID 去重</small></article>
               <article class="metric-card"><span>退款比例</span><strong id="metric-refunds">—</strong><small>退款与取消金额 / 销售额</small></article>
             </div>
-            <div class="chart-heading"><span>月度销售额</span><span id="dataset-rows">— 条交易记录</span></div>
+            <div class="chart-heading"><span><i class="chart-heading-dot"></i>月度销售额</span><span id="dataset-rows">— 条交易记录</span></div>
             <div id="monthly-chart" class="monthly-chart" aria-label="月度销售额柱状图"></div>
           </section>
 
           <div id="conversation" class="conversation" aria-live="polite">
             <div id="welcome" class="welcome-card">
-              <div class="welcome-icon">✳</div>
-              <h2>试着用业务问题探索数据</h2>
-              <p>数据来自 UCI 公开零售交易集，覆盖商品、国家、订单和月度趋势。</p>
+              <div class="welcome-icon" aria-hidden="true"><span>✳</span></div>
+              <p class="welcome-kicker">START WITH A QUESTION</p>
+              <h2>你想先了解什么？</h2>
+              <p>选择一个方向开始，或直接输入自己的业务问题。</p>
               <div class="prompt-grid">
                 <button class="sample-prompt" type="button" data-prompt="请用 retail_analytics 工具给我销售总览"><span>销售总览</span><span aria-hidden="true">↗</span></button>
                 <button class="sample-prompt" type="button" data-prompt="请查询销售额最高的国家，列出前三名和销售额"><span>哪些国家卖得最好？</span><span aria-hidden="true">↗</span></button>
@@ -70,19 +71,20 @@
             <label class="sr-only" for="message-input">输入业务问题</label>
             <textarea id="message-input" rows="2" maxlength="16000" placeholder="例如：哪个国家销售额最高？请说明数据范围。" required></textarea>
             <div class="composer-footer">
-              <span>Enter 发送 · Shift + Enter 换行</span>
+              <span><i class="composer-hint-dot"></i>基于 UCI Online Retail 公开数据</span>
+              <span class="keyboard-hint">Enter 发送 <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
               <button id="send-button" class="button button-primary" type="submit">
                 <span id="send-label">发送</span><span aria-hidden="true">↑</span>
               </button>
             </div>
           </form>
-          <p class="privacy-note">本机演示 · 公开聚合数据 · 对话与执行轨迹保存在本机</p>
+          <p class="privacy-note"><span aria-hidden="true">◈</span> 本机演示 <i></i> 公开聚合数据 <i></i> 对话与执行轨迹保存在本机</p>
         </section>
 
         <aside class="trace-panel" aria-label="执行轨迹">
           <div class="trace-heading">
             <div>
-              <p class="eyebrow">OBSERVABILITY</p>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> OBSERVABILITY</p>
               <h2>Agent 执行轨迹</h2>
             </div>
             <span id="event-count" class="event-count">0 events</span>
@@ -90,7 +92,7 @@
           <p class="trace-intro">模型工具调用和本地结果逐条记录。展开事件可以核对参数与计算结果。</p>
           <div id="trace-list" class="trace-list">
             <div id="trace-empty" class="trace-empty">
-              <span class="trace-empty-icon">⌁</span>
+              <span class="trace-empty-icon" aria-hidden="true">⌁</span>
               <strong>等待第一次运行</strong>
               <span>工具参数、数据来源和结果会显示在这里。</span>
             </div>
