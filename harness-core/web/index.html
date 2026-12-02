@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <title>Harness Core · Agent 工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Harness Core 首页">
+          <span class="brand-mark">H</span>
+          <span><strong>harness core</strong><small>Agent runtime playground</small></span>
+        </a>
+        <div class="topbar-actions">
+          <span id="provider-status" class="provider-status"><i></i>正在连接</span>
+          <button id="new-session" class="button button-quiet" type="button">新建会话</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="chat-panel" aria-label="Agent 对话">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">LOCAL AGENT</p>
+              <h1>和 Agent 一起解决问题</h1>
+              <p class="subtitle">观察模型如何选择工具、执行任务，并把每一步写入 Session。</p>
+            </div>
+            <span class="session-chip">SESSION <b id="session-label">—</b></span>
+          </div>
+
+          <div id="conversation" class="conversation" aria-live="polite">
+            <div id="welcome" class="welcome-card">
+              <div class="welcome-icon">✳</div>
+              <h2>先试一个工具调用</h2>
+              <p>试试让 Agent 计算一个数字。离线模式也可以完整体验 Harness 流程。</p>
+              <button class="sample-prompt" type="button" data-prompt="帮我计算 18 * 24">
+                <span>帮我计算 18 * 24</span><span aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <div id="messages" class="messages"></div>
+          </div>
+
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="message-input">输入问题</label>
+            <textarea id="message-input" rows="2" maxlength="16000" placeholder="输入一个问题… 例如：计算 12 * 3" required></textarea>
+            <div class="composer-footer">
+              <span>Enter 发送 · Shift + Enter 换行</span>
+              <button id="send-button" class="button button-primary" type="submit">
+                <span id="send-label">发送</span><span aria-hidden="true">↑</span>
+              </button>
+            </div>
+          </form>
+          <p class="privacy-note">本地演示 · 运行记录保存在本机</p>
+        </section>
+
+        <aside class="trace-panel" aria-label="执行轨迹">
+          <div class="trace-heading">
+            <div>
+              <p class="eyebrow">OBSERVABILITY</p>
+              <h2>执行轨迹</h2>
+            </div>
+            <span id="event-count" class="event-count">0 events</span>
+          </div>
+          <p class="trace-intro">Agent 的持久化事件。刷新页面后可从 Session 日志恢复。</p>
+          <div id="trace-list" class="trace-list">
+            <div id="trace-empty" class="trace-empty">
+              <span class="trace-empty-icon">⌁</span>
+              <strong>等待第一次运行</strong>
+              <span>用户消息、工具调用和结果会显示在这里。</span>
+            </div>
+          </div>
+          <div class="trace-footer"><span class="live-dot"></span>SESSION EVENT LOG</div>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>

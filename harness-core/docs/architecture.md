@@ -2,22 +2,25 @@
 
 ## 模块职责
 
+### 浏览器页面与 HTTP 服务
+
+web/ 提供单页聊天界面和执行轨迹面板。src/server.ts 使用 Node HTTP 服务托管静态文件，并提供本地接口：
+
+- GET /api/health：返回服务状态和当前 Provider 模式。
+- GET /api/sessions/:id：读取 Session 事件，用于刷新后恢复页面。
+- POST /api/chat：运行一轮 Agent 并返回回答和新增事件。
+
+服务默认绑定 127.0.0.1，不提供登录认证；当前定位为本机演示。
+
 ### AgentLoop
 
-负责一轮用户请求的控制流：
-
-1. 保存用户消息。
-2. 从 Session 事件重建模型消息。
-3. 请求 ModelProvider 生成回答或工具调用。
-4. 保存模型回答或工具调用请求。
-5. 通过 ToolRegistry 执行工具并保存结果。
-6. 继续请求模型，直到得到最终回答或达到工具轮数上限。
+负责一轮用户请求的控制流：保存用户消息，从 Session 事件重建模型消息，请求 Provider 生成回答或工具调用，通过 ToolRegistry 执行工具并保存结果，继续运行直到最终回答或达到工具轮数上限。
 
 AgentLoop 通过构造参数接收 ModelProvider、ToolRegistry 和 SessionStore，调度逻辑不绑定具体模型服务和存储实现。
 
 ### ModelProvider
 
-把对话消息和工具定义转换为文本回答或工具调用。ScriptedProvider 用规则模拟模型，便于离线观察 Harness 控制流；OpenAICompatibleProvider 请求 Chat Completions API。
+ScriptedProvider 用规则模拟模型，便于离线观察 Harness 控制流；OpenAICompatibleProvider 请求 Chat Completions API。
 
 ### ToolRegistry
 
@@ -35,14 +38,7 @@ API Key 从 LLM_API_KEY 读取，不写入代码。错误信息只报告 HTTP �
 
 ## Session 事件顺序
 
-一次计算请求会记录：
-
-1. user_message
-2. assistant_tool_calls
-3. tool_result
-4. assistant_message
-
-每个事件都有 sessionId、sequence 和 createdAt。服务重启后读取事件可重建对话上下文。
+一次计算请求会记录：user_message、assistant_tool_calls、tool_result、assistant_message。每个事件都有 sessionId、sequence 和 createdAt。服务重启后读取事件可重建对话上下文。
 
 ## 失败处理
 
@@ -53,4 +49,4 @@ API Key 从 LLM_API_KEY 读取，不写入代码。错误信息只报告 HTTP �
 
 ## 当前限制
 
-JSONL 适配器只协调单进程内的写入，不支持多进程锁。ScriptedProvider 只是教学模拟，不是 LLM。HTTP/SSE、用户认证、多用户会话隔离和数据库迁移不在当前版本范围内。
+JSONL 适配器只协调单进程内的写入，不支持多进程锁。网页接口没有鉴权，默认只绑定本机地址。页面在 Agent 完成后一次性显示结果，没有 SSE 流式输出或取消按钮。项目也没有多用户会话隔离和数据库迁移。
