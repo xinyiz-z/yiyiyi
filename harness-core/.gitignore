@@ -4,3 +4,4 @@ data/sessions/
 .env
 .env.*
 !.env.example
+data/source/

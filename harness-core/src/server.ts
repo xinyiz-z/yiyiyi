@@ -7,6 +7,7 @@ import type { SessionEvent } from './core/session-store.js';
 import { createProviderFromEnvironment } from './providers/provider-factory.js';
 import { JsonlSessionStore } from './session/jsonl-store.js';
 import { calculatorTool } from './tools/calculator.js';
+import { loadRetailDataset, retailAnalyticsTool, retailOverview } from './tools/retail-analytics.js';
 import { ToolRegistry } from './tools/tool-registry.js';
 
 class HttpError extends Error {
@@ -24,6 +25,7 @@ const sessionStore = new JsonlSessionStore(
 );
 const tools = new ToolRegistry();
 tools.register(calculatorTool);
+tools.register(retailAnalyticsTool);
 const provider = createProviderFromEnvironment();
 const agent = new AgentLoop(provider, tools, sessionStore, {
   maxToolRounds: 5,
@@ -124,6 +126,12 @@ async function handleRequest(
   response: ServerResponse,
 ): Promise<void> {
   const url = new URL(request.url ?? '/', 'http://localhost');
+
+  if (request.method === 'GET' && url.pathname === '/api/retail/overview') {
+    const data = await loadRetailDataset();
+    sendJson(response, 200, retailOverview(data));
+    return;
+  }
 
   if (request.method === 'GET' && url.pathname === '/api/health') {
     sendJson(response, 200, {

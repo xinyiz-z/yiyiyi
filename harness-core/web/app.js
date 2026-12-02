@@ -15,6 +15,14 @@ const sessionLabel = document.querySelector('#session-label');
 const providerStatus = document.querySelector('#provider-status');
 let visibleEventCount = 0;
 
+const numberFormat = new Intl.NumberFormat('zh-CN');
+const moneyFormat = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
 sessionLabel.textContent = sessionId.slice(0, 8);
 
 function addMessage(role, text, className = '') {
@@ -36,25 +44,31 @@ function addMessage(role, text, className = '') {
 function traceTitle(event) {
   switch (event.type) {
     case 'user_message': return '用户消息';
-    case 'assistant_tool_calls': return '模型请求工具';
-    case 'tool_result': return event.isError ? '工具执行失败' : '工具结果';
+    case 'assistant_tool_calls': {
+      const names = (event.toolCalls || []).map((call) => call.name).join('、');
+      return names ? '调用工具 · ' + names : '模型请求工具';
+    }
+    case 'tool_result': return event.isError ? '工具执行失败 · ' + event.name : '工具结果 · ' + event.name;
     case 'assistant_message': return '模型回答';
     default: return event.type;
   }
 }
 
 function traceContent(event) {
-  switch (event.type) {
-    case 'user_message':
-    case 'assistant_message':
-      return event.content;
-    case 'assistant_tool_calls':
-      return JSON.stringify(event.toolCalls, null, 2);
-    case 'tool_result':
-      return event.name + '\n' + event.content;
-    default:
-      return JSON.stringify(event, null, 2);
+  if (event.type === 'user_message' || event.type === 'assistant_message') {
+    return event.content;
   }
+  if (event.type === 'assistant_tool_calls') {
+    return JSON.stringify(event.toolCalls, null, 2);
+  }
+  if (event.type === 'tool_result') {
+    try {
+      return JSON.stringify(JSON.parse(event.content), null, 2);
+    } catch {
+      return event.content;
+    }
+  }
+  return JSON.stringify(event, null, 2);
 }
 
 function addTrace(event) {
@@ -70,10 +84,18 @@ function addTrace(event) {
   sequence.className = 'trace-seq';
   sequence.textContent = '#' + event.sequence;
   head.append(title, sequence);
+
+  const details = document.createElement('details');
+  details.className = 'trace-details';
+  const summary = document.createElement('summary');
+  summary.textContent = event.type === 'user_message' || event.type === 'assistant_message'
+    ? '查看内容'
+    : '查看参数与结果';
   const detail = document.createElement('pre');
   detail.className = 'trace-detail';
   detail.textContent = traceContent(event);
-  card.append(head, detail);
+  details.append(summary, detail);
+  card.append(head, details);
   traceList.append(card);
   visibleEventCount += 1;
   eventCount.textContent = visibleEventCount + (visibleEventCount === 1 ? ' event' : ' events');
@@ -88,17 +110,60 @@ function displayEvent(event, options = {}) {
   addTrace(event);
 }
 
+function setProviderStatus(provider) {
+  const offline = provider === 'Scripted demo';
+  providerStatus.classList.toggle('offline', offline);
+  const dot = document.createElement('i');
+  providerStatus.replaceChildren(
+    dot,
+    document.createTextNode(offline ? '离线演示模式' : '模型 API 已连接'),
+  );
+}
+
+function renderMonthlyChart(monthly) {
+  const chart = document.querySelector('#monthly-chart');
+  chart.replaceChildren();
+  const rows = Array.isArray(monthly) ? monthly : [];
+  const max = Math.max(1, ...rows.map((row) => Number(row.salesGbp) || 0));
+  for (const row of rows) {
+    const item = document.createElement('div');
+    item.className = 'month-bar';
+    item.title = row.month + ' · ' + moneyFormat.format(Number(row.salesGbp) || 0);
+    const fill = document.createElement('div');
+    fill.className = 'month-bar-fill';
+    fill.style.height = Math.max(5, ((Number(row.salesGbp) || 0) / max) * 100) + '%';
+    const label = document.createElement('span');
+    label.className = 'month-bar-label';
+    label.textContent = row.month;
+    item.append(fill, label);
+    chart.append(item);
+  }
+}
+
+async function loadDatasetOverview() {
+  const response = await fetch('/api/retail/overview');
+  if (!response.ok) throw new Error('数据集概览读取失败');
+  const result = await response.json();
+  const summary = result.summary;
+  document.querySelector('#metric-sales').textContent = moneyFormat.format(summary.salesGbp);
+  document.querySelector('#metric-orders').textContent = numberFormat.format(summary.orders);
+  document.querySelector('#metric-customers').textContent = numberFormat.format(summary.customers);
+  document.querySelector('#metric-refunds').textContent = summary.refundRatePercent + '%';
+  document.querySelector('#dataset-period').textContent = result.metadata.periodStart.slice(0, 10) + ' — ' + result.metadata.periodEnd.slice(0, 10);
+  document.querySelector('#dataset-rows').textContent = numberFormat.format(summary.rows) + ' 条交易记录';
+  renderMonthlyChart(result.monthly);
+}
+
 async function restoreSession() {
   try {
     const [sessionResponse, healthResponse] = await Promise.all([
       fetch('/api/sessions/' + encodeURIComponent(sessionId)),
       fetch('/api/health'),
+      loadDatasetOverview(),
     ]);
     if (healthResponse.ok) {
       const health = await healthResponse.json();
-      const isOffline = health.provider === 'Scripted demo';
-      providerStatus.classList.toggle('offline', isOffline);
-      providerStatus.innerHTML = '<i></i>' + (isOffline ? '离线演示模式' : '模型 API 已连接');
+      setProviderStatus(health.provider);
     }
     if (!sessionResponse.ok) return;
     const result = await sessionResponse.json();
@@ -116,7 +181,7 @@ async function sendMessage(message) {
   input.value = '';
   sendButton.disabled = true;
   sendLabel.textContent = '运行中';
-  const pending = addMessage('assistant', '正在运行 Agent…', 'pending');
+  const pending = addMessage('assistant', '正在查询数据并执行 Agent…', 'pending');
 
   try {
     const response = await fetch('/api/chat', {

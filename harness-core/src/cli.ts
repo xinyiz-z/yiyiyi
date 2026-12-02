@@ -4,6 +4,7 @@ import { AgentLoop } from './core/agent-loop.js';
 import { createProviderFromEnvironment } from './providers/provider-factory.js';
 import { JsonlSessionStore } from './session/jsonl-store.js';
 import { calculatorTool } from './tools/calculator.js';
+import { retailAnalyticsTool } from './tools/retail-analytics.js';
 import { ToolRegistry } from './tools/tool-registry.js';
 
 async function readQuestion(): Promise<string> {
@@ -27,6 +28,7 @@ async function main(): Promise<void> {
   );
   const tools = new ToolRegistry();
   tools.register(calculatorTool);
+  tools.register(retailAnalyticsTool);
   const loop = new AgentLoop(
     createProviderFromEnvironment(),
     tools,

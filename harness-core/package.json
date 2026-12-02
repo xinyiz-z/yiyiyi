@@ -10,7 +10,8 @@
     "build": "tsc && node scripts/copy-web.mjs",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit",
-    "cli": "node --env-file-if-exists=.env dist/cli.js"
+    "cli": "node --env-file-if-exists=.env dist/cli.js",
+    "data:import": "python scripts/import_online_retail.py"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

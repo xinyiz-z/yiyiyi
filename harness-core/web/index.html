@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f5f0" />
-    <title>Harness Core · Agent 工作台</title>
+    <title>Harness Core · 企业数据 Agent</title>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
   </head>
@@ -13,7 +13,7 @@
       <header class="topbar">
         <a class="brand" href="/" aria-label="Harness Core 首页">
           <span class="brand-mark">H</span>
-          <span><strong>harness core</strong><small>Agent runtime playground</small></span>
+          <span><strong>harness core</strong><small>Enterprise Agent Playground</small></span>
         </a>
         <div class="topbar-actions">
           <span id="provider-status" class="provider-status"><i></i>正在连接</span>
@@ -25,28 +25,50 @@
         <section class="chat-panel" aria-label="Agent 对话">
           <div class="panel-heading">
             <div>
-              <p class="eyebrow">LOCAL AGENT</p>
-              <h1>和 Agent 一起解决问题</h1>
-              <p class="subtitle">观察模型如何选择工具、执行任务，并把每一步写入 Session。</p>
+              <p class="eyebrow">RETAIL ANALYTICS AGENT</p>
+              <h1>把业务问题，变成可追溯的分析</h1>
+              <p class="subtitle">Agent 会调用受控分析工具；每个结论都能回看对应数据和计算过程。</p>
             </div>
             <span class="session-chip">SESSION <b id="session-label">—</b></span>
           </div>
 
+          <section class="dataset-dashboard" aria-label="公开数据集概况">
+            <div class="dataset-heading">
+              <div>
+                <p class="eyebrow">PUBLIC BUSINESS DATA</p>
+                <div class="dataset-name"><strong>UCI Online Retail</strong><span id="dataset-period">正在读取数据范围</span></div>
+              </div>
+              <a class="source-link" href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noreferrer">来源 · CC BY 4.0 ↗</a>
+            </div>
+            <div class="metric-grid">
+              <article class="metric-card metric-primary"><span>销售额</span><strong id="metric-sales">—</strong><small>GBP · 正向订单</small></article>
+              <article class="metric-card"><span>有效订单</span><strong id="metric-orders">—</strong><small>已排除取消单</small></article>
+              <article class="metric-card"><span>客户数</span><strong id="metric-customers">—</strong><small>匿名客户 ID 去重</small></article>
+              <article class="metric-card"><span>退款比例</span><strong id="metric-refunds">—</strong><small>退款与取消金额 / 销售额</small></article>
+            </div>
+            <div class="chart-heading"><span>月度销售额</span><span id="dataset-rows">— 条交易记录</span></div>
+            <div id="monthly-chart" class="monthly-chart" aria-label="月度销售额柱状图"></div>
+          </section>
+
           <div id="conversation" class="conversation" aria-live="polite">
             <div id="welcome" class="welcome-card">
               <div class="welcome-icon">✳</div>
-              <h2>先试一个工具调用</h2>
-              <p>试试让 Agent 计算一个数字。离线模式也可以完整体验 Harness 流程。</p>
-              <button class="sample-prompt" type="button" data-prompt="帮我计算 18 * 24">
-                <span>帮我计算 18 * 24</span><span aria-hidden="true">↗</span>
-              </button>
+              <h2>试着用业务问题探索数据</h2>
+              <p>数据来自 UCI 公开零售交易集，覆盖商品、国家、订单和月度趋势。</p>
+              <div class="prompt-grid">
+                <button class="sample-prompt" type="button" data-prompt="请用 retail_analytics 工具给我销售总览"><span>销售总览</span><span aria-hidden="true">↗</span></button>
+                <button class="sample-prompt" type="button" data-prompt="请查询销售额最高的国家，列出前三名和销售额"><span>哪些国家卖得最好？</span><span aria-hidden="true">↗</span></button>
+                <button class="sample-prompt" type="button" data-prompt="请查询销售额最高的商品，列出前五名"><span>哪些商品最畅销？</span><span aria-hidden="true">↗</span></button>
+                <button class="sample-prompt" type="button" data-prompt="请用真实数据分析退货和取消订单"><span>退货情况如何？</span><span aria-hidden="true">↗</span></button>
+                <button class="sample-prompt" type="button" data-prompt="请查询月度销售趋势，并总结最高的月份"><span>查看月度趋势</span><span aria-hidden="true">↗</span></button>
+              </div>
             </div>
             <div id="messages" class="messages"></div>
           </div>
 
           <form id="chat-form" class="composer">
-            <label class="sr-only" for="message-input">输入问题</label>
-            <textarea id="message-input" rows="2" maxlength="16000" placeholder="输入一个问题… 例如：计算 12 * 3" required></textarea>
+            <label class="sr-only" for="message-input">输入业务问题</label>
+            <textarea id="message-input" rows="2" maxlength="16000" placeholder="例如：哪个国家销售额最高？请说明数据范围。" required></textarea>
             <div class="composer-footer">
               <span>Enter 发送 · Shift + Enter 换行</span>
               <button id="send-button" class="button button-primary" type="submit">
@@ -54,26 +76,26 @@
               </button>
             </div>
           </form>
-          <p class="privacy-note">本地演示 · 运行记录保存在本机</p>
+          <p class="privacy-note">本机演示 · 公开聚合数据 · 对话与执行轨迹保存在本机</p>
         </section>
 
         <aside class="trace-panel" aria-label="执行轨迹">
           <div class="trace-heading">
             <div>
               <p class="eyebrow">OBSERVABILITY</p>
-              <h2>执行轨迹</h2>
+              <h2>Agent 执行轨迹</h2>
             </div>
             <span id="event-count" class="event-count">0 events</span>
           </div>
-          <p class="trace-intro">Agent 的持久化事件。刷新页面后可从 Session 日志恢复。</p>
+          <p class="trace-intro">模型工具调用和本地结果逐条记录。展开事件可以核对参数与计算结果。</p>
           <div id="trace-list" class="trace-list">
             <div id="trace-empty" class="trace-empty">
               <span class="trace-empty-icon">⌁</span>
               <strong>等待第一次运行</strong>
-              <span>用户消息、工具调用和结果会显示在这里。</span>
+              <span>工具参数、数据来源和结果会显示在这里。</span>
             </div>
           </div>
-          <div class="trace-footer"><span class="live-dot"></span>SESSION EVENT LOG</div>
+          <div class="trace-footer"><span class="live-dot"></span>APPEND-ONLY SESSION LOG</div>
         </aside>
       </main>
     </div>
